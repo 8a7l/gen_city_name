@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>Генератор назв містечок зі співзвучними скороченнями</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f4f4f4;
+    padding: 20px;
+    text-align: center;
+  }
+  button {
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    margin: 5px;
+  }
+  .result {
+    margin-top: 20px;
+    font-size: 16px;
+    color: #333;
+    line-height: 1.6;
+    text-align: left;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  textarea {
+    width: 100%;
+    height: 200px;
+    margin-top: 10px;
+    font-size: 16px;
+  }
+  input {
+    width: 50px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<h1>Генератор назв містечок зі співзвучними скороченнями</h1>
+
+<label>Кількість назв: <input type="number" id="count" value="50" min="1" max="200"></label><br>
+<label>Довжина скорочення: <input type="number" id="shortLength" value="3" min="2" max="6"></label><br>
+
+<button onclick="generateNames()">Згенерувати</button>
+<button onclick="copyNames()">Скопіювати у буфер</button>
+
+<div class="result" id="result"></div>
+<textarea id="copyArea" readonly></textarea>
+
+<script>
+const prefixes = ["Veyr","Drake","Thalor","Grim","Eryn","Fenn","Kryn","Raven","Luth","Stone","Ald","Brim","Cryn","Dorn","El","Fen","Gry","Hal","Ith","Jor","Kel","Lun","Mor","Nyr","Or","Pyre","Quen","Ry","Syl","Tor","Ulf","Vor","Wyn","Xal","Yor","Zer","Falm","Hark","Gwyn","Nol","Tyr","Zel","Ryn","Dral","Loth","Varn","Keld","Fyn","Mor","Thal","Orin","Iver","Grynd","Syr","Val"];
+const suffixes = ["hall","moor","wyn","varn","dral","wraith","dalor","court","maris","hallow","keep","spire","fort","vale","rock","watch","field","gate","thorn","mere","hold","crest","haven","wall","fen","briar","cliff","ridge","ford","holm","dell","peak","reach","shade","wind","stone","gard","wick","bury","stead","holt","mere","ford","hame","dale","loch","pass","glen","cairn"];
+
+function randomLetters(length) {
+  let result = "";
+  const chars = "abcdefghijklmnopqrstuvwxyz";
+  for (let i = 0; i < length; i++) {
+    result += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return result;
+}
+
+// Генеруємо скорочення зі співзвучних літер назви
+function generateShort(name, length) {
+  if(name.length <= length) return name.toUpperCase();
+  let short = "";
+  const step = Math.floor(name.length / length);
+  for(let i = 0; i < length; i++){
+    short += name[i * step];
+  }
+  return short.toUpperCase();
+}
+
+function generateNames() {
+  const count = parseInt(document.getElementById("count").value) || 50;
+  const shortLength = parseInt(document.getElementById("shortLength").value) || 3;
+  let resultHTML = "";
+  let copyText = "";
+  for (let i = 0; i < count; i++) {
+    const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
+    const middle = randomLetters(Math.floor(Math.random() * 3) + 2); // 2–4 букви
+    const suffix = suffixes[Math.floor(Math.random() * suffixes.length)];
+    const name = prefix + middle + suffix;
+    const shortName = generateShort(name, shortLength); // скорочення зі співзвучних літер
+    resultHTML += `<strong>${name}</strong> — <em>${shortName}</em><br>`;
+    copyText += `${name} — ${shortName}\n`;
+  }
+  document.getElementById("result").innerHTML = resultHTML;
+  document.getElementById("copyArea").value = copyText;
+}
+
+function copyNames() {
+  const copyArea = document.getElementById("copyArea");
+  copyArea.select();
+  copyArea.setSelectionRange(0, 99999);
+  document.execCommand("copy");
+  alert("Назви скопійовано у буфер!");
+}
+</script>
+</body>
+</html>
